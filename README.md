@@ -48,7 +48,8 @@ graph TD
 
 ## Features
 
-- **Multi-Site Configuration:** Monitor unlimited websites from a single `targets.json` file without modifying Python code.
+- **Multi-Site Configuration:** Add, refresh, and delete unlimited monitoring targets from the React dashboard.
+- **Redis Target Storage:** Stores target configuration in Upstash Redis through an authenticated Vercel API.
 - **Authenticated Regional Proxy:** Routes requests through a private Vercel serverless function (`api/fetch.js`) pinned to Mumbai (`bom1`) and locked with an `x-api-key` header to bypass geo-blocks safely.
 - **CSS Selector Targeting:** Hash only specific sections of a page (e.g., `#announcements`, `.price`) to avoid false alarms from ads or timestamps.
 - **Silent Baseline Initialization:** Automatically records the initial hash for newly added targets without triggering a false alert.
@@ -65,9 +66,14 @@ graph TD
 │   └── workflows/
 │       └── watch.yml      # Cron schedule, Python setup, and auto-commit workflow
 ├── api/
-│   └── fetch.js           # Authenticated dynamic proxy (Vercel serverless function)
+│   ├── fetch.js           # Authenticated dynamic proxy (Vercel serverless function)
+│   └── targets.js         # Redis-backed target management API
+├── src/
+│   ├── App.jsx            # React target management dashboard
+│   ├── App.css            # Dashboard styles
+│   ├── index.css          # Global styles
+│   └── main.jsx           # React entry point
 ├── vercel.json            # Pins Vercel compute region to Mumbai (bom1)
-├── targets.json           # List of websites, CSS selectors, and keywords to watch
 ├── monitor.py             # Core scraping, hashing, and alerting engine
 ├── state.json             # Auto-generated JSON store of last known SHA-256 hashes
 └── README.md
