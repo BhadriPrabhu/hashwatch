@@ -1,6 +1,6 @@
 # HashWatch
 
-A serverless, multi-site web monitoring engine powered by **GitHub Actions** and a **Mumbai-pinned Vercel proxy**. HashWatch tracks specific CSS sections of any website using SHA-256 hashing and fires instant push alerts only when actual content changes occur.
+A serverless, multi-site web monitoring engine powered by **GitHub Actions** and a **Mumbai-pinned Vercel proxy**. HashWatch tracks specific CSS sections of any website using SHA-256 hashing and provides a web dashboard for managing targets and instant push alerts when content changes.
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-Serverless-2088FF?logo=github-actions&logoColor=white)
@@ -13,10 +13,12 @@ A serverless, multi-site web monitoring engine powered by **GitHub Actions** and
 
 ```mermaid
 graph TD
-    Cron["GitHub Actions Scheduler (Cron every 30 mins)"]
+    Cron["GitHub Actions Scheduler (Cron every 15 mins)"]
     Runner["GitHub Actions Runner (Ubuntu + Python 3.11)"]
     Secrets[("GitHub Secrets (PROXY_URL, PROXY_SECRET, WEBHOOK_URL)")]
-    Targets[("Target Config (targets.json)")]
+    Dashboard["React Target Dashboard"]
+    Targets[("Upstash Redis (hashwatch:targets)")]
+    TargetAPI["Vercel Target API (api/targets.js)"]
     State[("State Store (state.json)")]
     Engine["HashWatch Engine (monitor.py + BeautifulSoup)"]
     Proxy["Vercel Dynamic Proxy (api/fetch.js - Mumbai bom1)"]
@@ -27,7 +29,10 @@ graph TD
     Cron -->|Triggers scheduled workflow run| Runner
     Runner -->|Checks out repo and executes| Engine
     Secrets -->|Injects API keys and URLs into| Engine
-    Targets -->|Loads target URLs, CSS selectors, and keywords| Engine
+    Dashboard -->|Add or delete targets| TargetAPI
+    TargetAPI -->|Stores target configuration| Targets
+    Engine -->|Loads target URLs, CSS selectors, and keywords| TargetAPI
+    TargetAPI -->|Reads targets from Redis| Targets
     Engine -->|Sends authenticated GET request with x-api-key| Proxy
     Proxy -->|Fetches target page from Indian region IP| Sites
     Sites -->|Returns HTML content to| Proxy
