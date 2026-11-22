@@ -88,6 +88,10 @@ graph TD
 2. Go to **Settings → Environment Variables** and add:
    - **Key:** `PROXY_SECRET`
    - **Value:** A strong random string (e.g., `hw_secret_98234`)
+   - **Key:** `UPSTASH_REDIS_REST_URL`
+   - **Value:** Your Upstash Redis REST URL
+   - **Key:** `UPSTASH_REDIS_REST_TOKEN`
+   - **Value:** Your Upstash Redis REST token
 3. Deploy the project. `vercel.json` automatically pins the proxy to Mumbai (`bom1`).
 
 ### 2. Configure GitHub Secrets & Permissions
@@ -95,6 +99,7 @@ graph TD
    - `PROXY_URL`: `https://<your-vercel-app>.vercel.app/api/fetch`
    - `PROXY_SECRET`: The exact same secret set in Vercel
    - `WEBHOOK_URL`: Your notification endpoint (e.g., `https://ntfy.sh/your-topic` or custom Push API)
+   - `PINGBOX_SECRET`: The API key required by your notification endpoint
 2. Go to **Settings → Actions → General → Workflow permissions**, select **Read and write permissions**, and click **Save**.
 
 ### 3. Initialize & Test
@@ -106,22 +111,35 @@ graph TD
 
 ## Adding New Targets
 
-Edit `targets.json` and append a new object:
+Open the deployed HashWatch dashboard and enter the same `PROXY_SECRET` in Settings. Then add a target with:
+
+- A display name
+- A website URL
+- A CSS selector (defaults to `body`)
+- An optional comma-separated keyword list
+- A notification topic
+- The Mumbai proxy or direct-fetch option
+
+Targets are validated and stored in Upstash Redis through `api/targets.js`. The monitor reads them from that API before every run, so no Python or JSON redeployment is required.
+
+For reference, a target may contain:
 
 ```json
 [
   {
     "name": "SIH 2026",
-    "url": "[https://www.sih.gov.in/](https://www.sih.gov.in/)",
+    "url": "https://www.sih.gov.in/",
     "selector": "body",
     "keywords": ["shortlisted", "grand finale 2026", "results out"],
+    "topic": "sih-alert",
     "use_proxy": true
   },
   {
     "name": "Example Portal",
-    "url": "[https://example.com/updates](https://example.com/updates)",
+    "url": "https://example.com/updates",
     "selector": "#latest-news",
     "keywords": ["released", "notice"],
+    "topic": "general",
     "use_proxy": false
   }
 ]
